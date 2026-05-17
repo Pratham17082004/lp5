@@ -1,0 +1,104 @@
+#include<iostream>
+#include<omp.h>
+
+using namespace std;
+
+void normalMatrixMul(int a[][2],
+                     int b[][2],
+                     int c[][2]){
+
+    for(int i = 0; i < 2; i++){
+
+        for(int j = 0; j < 2; j++){
+
+            c[i][j] = 0;
+
+            for(int k = 0; k < 2; k++){
+
+                c[i][j] += a[i][k] * b[k][j];
+            }
+        }
+    }
+}
+
+void parallelMatrixMul(int a[][2],
+                       int b[][2],
+                       int c[][2]){
+
+    #pragma omp parallel for collapse(2)
+
+    for(int i = 0; i < 2; i++){
+
+        for(int j = 0; j < 2; j++){
+
+            c[i][j] = 0;
+
+            for(int k = 0; k < 2; k++){
+
+                c[i][j] += a[i][k] * b[k][j];
+            }
+        }
+    }
+}
+
+void printMatrix(int c[][2]){
+
+    for(int i = 0; i < 2; i++){
+
+        for(int j = 0; j < 2; j++){
+
+            cout << c[i][j] << " ";
+        }
+
+        cout << endl;
+    }
+}
+
+int main(){
+
+    int a[2][2] = {
+        {1,2},
+        {3,4}
+    };
+
+    int b[2][2] = {
+        {5,6},
+        {7,8}
+    };
+
+    int c1[2][2];
+    int c2[2][2];
+
+    double start, end;
+
+    start = omp_get_wtime();
+
+    normalMatrixMul(a, b, c1);
+
+    end = omp_get_wtime();
+
+    cout << "Sequential Result:\n";
+
+    printMatrix(c1);
+
+    cout << "Sequential Time: "
+         << end - start << endl;
+
+    cout << endl;
+
+    start = omp_get_wtime();
+
+    parallelMatrixMul(a, b, c2);
+
+    end = omp_get_wtime();
+
+    cout << "Parallel Result:\n";
+
+    printMatrix(c2);
+
+    cout << "Parallel Time: "
+         << end - start << endl;
+
+         
+    return 0 ;
+}
